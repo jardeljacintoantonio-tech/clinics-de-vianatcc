@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica de Viana - Patologias</title>
+    <style>
+        :root {
+            --verde-clinica: #2e7d32;
+            --branco: #ffffff;
+            --cinza-claro: #f4f4f4;
+            --vermelho: #e11d48;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--branco) 50%, var(--verde-clinica) 50%);
+            background-attachment: fixed;
+            color: #333;
+        }
+
+        #loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 6px solid #e2e8f0;
+            border-top: 6px solid var(--verde-clinica);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--verde-clinica);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card-ambulancia, .card-laboratorio, .card-farmacia {
+            background: var(--branco);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card-ambulancia:hover, .card-laboratorio:hover, .card-farmacia:hover { 
+            transform: translateY(-10px); 
+        }
+
+        .circulo-midia {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            overflow: hidden;
+            border: 5px solid var(--verde-clinica);
+            background-color: #11879f;
+        }
+        .circulo-midia img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-opcoes {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--verde-clinica), #1b5e20);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        .btn-opcoes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            color: var(--verde-clinica);
+            margin-bottom: 15px;
+        }
+        .modal-content button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn-modal {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 12px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-modal.vermelho { background: var(--vermelho); }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--verde-clinica);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        .med-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .med-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .btn-encomendar {
+            padding: 8px 15px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        footer {
+            background: #3f4637;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-top: 50px;
+        }
+        .contatos a {
+            color: #fb4508;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 1.1em;
+        }
+        .aviso {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top:15px; font-weight:700; color:var(--verde-clinica);">Processando...</p>
+    </div>
+
+    <button id="btn-voltar" onclick="processar(() => window.history.back())">← Voltar</button>
+
+    <header>
+        <h1>Clínica de Viana</h1>
+        <h2>Os Nossos Serviços</h2>
+        <p>Especialidades e Cuidados com Excelência</p>
+    </header>
+
+    <div class="container">
+        <div class="card-ambulancia">
+            <div class="circulo-midia">
+                <img src="fotos/ambulacia.jpg" alt="ambulancia">
+            </div>
+            <h3>Ambulancia</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('ambulancia'))">Opções</button>
+        </div>
+
+        <div class="card-laboratorio">
+            <div class="circulo-midia">
+                <img src="fotos/laboratorio.jpeg" alt="laboratorio">
+            </div>
+            <h3>Laboratorio</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('laboratorio'))">Opções</button>
+        </div>
+
+        <div class="card-farmacia">
+            <div class="circulo-midia">
+                <img src="fotos/farmacia.jpg" alt="farmacia">
+            </div>
+            <h3>Farmacia</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('farmacia'))">Opções</button>
+        </div>
+    </div>
+
+    <!-- Modal Ambulancia -->
+    <div id="modal-ambulancia" class="modal">
+        <div class="modal-content">
+            <h3>Ambulância</h3>
+            <div id="conteudo-ambulancia">
+                <button class="btn-modal" onclick="chamarAmbulancia()">1. Chamar Ambulância</button>
+                <button class="btn-modal" onclick="mostrarInfoAmbulancia()">2. Informações</button>
+            </div>
+            <button onclick="fecharModal('ambulancia')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Mapa -->
+    <div id="modal-mapa" class="modal">
+        <div class="modal-content">
+            <h3>Seleciona a tua localização no mapa</h3>
+            <p>Clica no mapa onde estás. Se for fora de Luanda, vamos acionar a unidade mais próxima.</p>
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d505312.810967634!2d13.065723!3d-8.838333!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1a51f2f061e9c1f7%3A0x4f9b3c8b3b3b3b3b!2sLuanda%2C%20Angola!5e0!3m2!1spt-PT!2sao!4v1" 
+                width="100%" 
+                height="300" 
+                style="border:0; border-radius:10px;" 
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
+            <div class="aviso">
+                ⚠️ Se não conseguires clicar no mapa, digita o endereço/bairro no campo anterior.
+            </div>
+            <button class="btn-modal vermelho" onclick="confirmarForaLuanda()">Confirmei: Estou fora de Luanda</button>
+            <button onclick="fecharModal('mapa')">Fechar Mapa</button>
+        </div>
+    </div>
+
+    <!-- Modal Farmacia -->
+    <div id="modal-farmacia" class="modal">
+        <div class="modal-content">
+            <h3>Farmácia</h3>
+            <div id="conteudo-farmacia">
+                <p><strong>Horário:</strong> 08h - 20h<br>
+                <strong>Condições:</strong> Ambiente climatizado, farmacêutico 24h</p>
+                <button class="btn-modal" onclick="mostrarPesquisaRemedios()">Pesquisar Medicamentos disponivel na clinica fisica</button>
+            </div>
+            <button onclick="fecharModal('farmacia')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Laboratorio -->
+    <div id="modal-laboratorio" class="modal">
+        <div class="modal-content">
+            <h3>Laboratório</h3>
+            <p><strong>Exames disponíveis:</strong></p>
+            <ul>
+                <li>Análises de Sangue Completa</li>
+                <li>Exame de Urina</li>
+                <li>Raio-X Digital</li>
+                <li>Ecografia Geral</li>
+                <li>Teste de Glicose</li>
+                <li>Teste COVID-19</li>
+            </ul>
+            <p><strong>Horário:</strong> 07h - 18h<br>
+            <strong>Resultado:</strong> 24h a 48h via WhatsApp</p>
+            <button onclick="fecharModal('laboratorio')">Fechar</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="contatos">
+            <p>WhatsApp: <a href="https://wa.me/244942939656">+244 942939656</a></p>
+        </div>
+    </footer>
+
+    <script>
+        const locaisLuanda = [
+            'viana', 'talatona', 'belas', 'kilamba kiaxi', 'luanda', 'cacuaco', 'icolo e bengo', 'quissama',
+            'maianga', 'ingombota', 'samba', 'rangel', 'sambizanga', 'golf', 'mutamba', 'camama',
+            'benfica', 'patriota', 'lar do patriota', 'gamek', 'congolenses', 'marçal', 'são paulo',
+            'prenda', 'alvalade', 'mártires', 'filda', 'zango', 'calumbo', 'sequele', 'cidade do kilamba'
+        ];
+
+        function processar(callback) {
+            document.getElementById('loader').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                if(callback) callback();
+            }, 1200);
+        }
+
+        function abrirModal(tipo) {
+            document.getElementById('modal-' + tipo).style.display = 'flex';
+        }
+        function fecharModal(tipo) {
+            document.getElementById('modal-' + tipo).style.display = 'none';
+        }
+
+        function chamarAmbulancia() {
+            const endereco = prompt('Digite o seu endereço, bairro, município ou ponto de referência em Luanda:');
+            if(!endereco) return;
+
+            const enderecoLower = endereco.toLowerCase();
+            const ehLuanda = locaisLuanda.some(local => enderecoLower.includes(local));
+
+            if(ehLuanda) {
+                alert('✅ Ambulância a caminho!\nEndereço: ' + endereco + '\n\nUma viatura da Clínica de Viana foi acionada. Chegada estimada: 15-25 min.');
+                fecharModal('ambulancia');
+            } else {
+                const querMapa = confirm('⚠️ Não identificamos Luanda no endereço: "' + endereco + '"\n\nA Clínica de Viana só atende em Luanda.\n\nQueres abrir o mapa para selecionar tua localização e acionarmos a unidade hospitalar mais próxima de ti?');
+                
+                if(querMapa) {
+                    abrirModal('mapa');
+                } else {
+                    alert('Sem problema. Liga para 112 ou para o nosso WhatsApp +244 942939656 para orientação.');
+                }
+            }
+        }
+
+        function confirmarForaLuanda() {
+            alert('✅ Unidade hospitalar mais próxima acionada!\n\nEncaminhamos tua solicitação para a rede de emergência de Angola. Um agente vai te contactar em breve.\n\nEnquanto isso, liga 112 para emergência imediata.');
+            fecharModal('mapa');
+            fecharModal('ambulancia');
+        }
+
+        function mostrarInfoAmbulancia() {
+            document.getElementById('conteudo-ambulancia').innerHTML = `
+                <h4>Ambulâncias Disponíveis - Luanda</h4>
+                <ul>
+                    <li><strong>AMB-001</strong> - UTI Móvel - Base: Vila de Viana</li>
+                    <li><strong>AMB-002</strong> - Suporte Básico - Base: Talatona</li>
+                    <li><strong>AMB-003</strong> - Neonatal - Base: Centro Luanda</li>
+                </ul>
+                <div class="aviso">Atendemos apenas nos municípios de Luanda</div>
+                <button class="btn-modal" onclick="voltarMenuAmbulancia()">Voltar</button>
+            `;
+        }
+
+        function voltarMenuAmbulancia() {
+            document.getElementById('conteudo-ambulancia').innerHTML = `
+                <button class="btn-modal" onclick="chamarAmbulancia()">1. Chamar Ambulância</button>
+                <button class="btn-modal" onclick="mostrarInfoAmbulancia()">2. Informações</button>
+            `;
+        }
+
+        const medicamentos = [
+            "Paracetamol 500mg","Ibuprofeno 400mg","Amoxicilina 500mg","Omeprazol 20mg","Loratadina 10mg",
+            "Dipirona 500mg","Azitromicina 500mg","Losartan 50mg","Metformina 850mg","Atorvastatina 20mg",
+            "Cetirizina 10mg","Diclofenaco 50mg","Ranitidina 150mg","Simvastatina 20mg","Enalapril 10mg",
+            "Ciprofloxacino 500mg","Fluconazol 150mg","Hidroxizina 25mg","Metronidazol 500mg","Nimesulida 100mg"
+        ];
+
+        function mostrarPesquisaRemedios() {
+            document.getElementById('conteudo-farmacia').innerHTML = `
+                <input type="text" class="search-box" id="searchMed" placeholder="Pesquisar remédio..." onkeyup="pesquisarRemedio()">
+                <div id="resultados-med"></div>
+                <button class="btn-modal" onclick="voltarMenuFarmacia()">Voltar</button>
+            `;
+        }
+
+        function pesquisarRemedio() {
+            const termo = document.getElementById('searchMed').value.toLowerCase();
+            const resultados = medicamentos.filter(m => m.toLowerCase().includes(termo)).slice(0, 20);
+            const div = document.getElementById('resultados-med');
+            
+            if(termo.length < 2) {
+                div.innerHTML = '';
+                return;
+            }
+            
+            if(resultados.length > 0) {
+                div.innerHTML = resultados.map(med => `
+                    <div class="med-item">
+                        <div class="med-icon">💊</div>
+                        <div>
+                            <strong>${med}</strong><br>
+                            <small>Preço: ${Math.floor(Math.random() * 5000) + 500} Kz</small>
+                        </div>
+                        <button class="btn-encomendar" onclick="encomendar('${med}')">Encomendar</button>
+                    </div>
+                `).join('');
+            } else {
+                div.innerHTML = '<p style="text-align:center; color:red;">Este remédio não está disponível na nossa farmácia</p>';
+            }
+        }
+
+        function encomendar(med) {
+            alert('Remédio adicionado ao pedido!\n' + med + '\n\nPagamento será feito presencialmente na farmácia quando receber.');
+        }
+
+        function voltarMenuFarmacia() {
+            document.getElementById('conteudo-farmacia').innerHTML = `
+                <p><strong>Horário:</strong> 08h - 20h<br>
+                <strong>Condições:</strong> Ambiente climatizado, farmacêutico 24h</p>
+                <button class="btn-modal" onclick="mostrarPesquisaRemedios()">Pesquisar Medicamentos</button>
+            `;
+        }
+
+        window.onclick = function(event) {
+            if(event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>
